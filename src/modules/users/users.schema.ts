@@ -9,6 +9,7 @@ export const userRoleEnum = pgEnum("user_role", [
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 100 }).notNull(),
+  addressId: uuid("address_id").notNull(),
   email: varchar("email", { length: 255 }).unique(),
   phone: varchar("phone", { length: 15 }).notNull().unique(),
   password: varchar("password", { length: 255 }).notNull(),
