@@ -1,68 +1,43 @@
-import type { CreateUserInput } from "./users.validation";
-import {
-  insertUser,
-  removeUserById,
-  selectUserById,
-} from "./users.repository";
+import { UserRepository } from "./users.repository";
+import bcrypt from "bcrypt";
 
-export class UserConflictError extends Error {
-  constructor() {
-    super("A user with this email or phone already exists");
-    this.name = "UserConflictError";
+const createUser = async (userData: any) => {
+  const existingUser = await UserRepository.FindUserByEmail(userData.email);
+
+  console.log("Received User Data:", existingUser);
+
+  if (existingUser) {
+    throw new Error("User with this email already exists");
   }
-}
 
-function toPublicUser(user: {
-  id: string;
-  name: string;
-  addressId: string;
-  email: string | null;
-  phone: string;
-  role: "customer" | "admin" | "super_admin";
-  createdAt: Date;
-}) {
-  return {
-    id: user.id,
-    name: user.name,
-    addressId: user.addressId,
-    email: user.email,
-    phone: user.phone,
-    role: user.role,
-    createdAt: user.createdAt,
-  };
-}
+  const hashedPassword = await bcrypt.hash(userData.password, 10);
+  const newUser = { ...userData, password: hashedPassword };
 
-export async function createUser(input: CreateUserInput) {
-  try {
-    const user = await insertUser({
-      ...input,
-      password: await Bun.password.hash(input.password),
-    });
+  const createdUser = await UserRepository.CreateUser(newUser);
 
-    if (!user) {
-      throw new Error("User insert did not return a created record");
-    }
+  return createdUser;
+};
 
-    return toPublicUser(user);
-  } catch (error) {
-    if (
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      error.code === "23505"
-    ) {
-      throw new UserConflictError();
-    }
+const getAllUsers = async () => {
+  return await UserRepository.GetAllUsers();
+};
 
-    throw error;
-  }
-}
+const getUsersById = async (id: string) => {
+  return await UserRepository.GetUserById(id);
+};
 
-export async function getUserById(id: string) {
-  const user = await selectUserById(id);
-  return user ? toPublicUser(user) : null;
-}
+const updateUser = async (id: string, userData: any) => {
+  return await UserRepository.UpdateUser(id, userData);
+};
 
-export function deleteUserById(id: string) {
-  return removeUserById(id);
-}
+const deleteUser = async (id: string) => {
+  return await UserRepository.DeleteUser(id);
+};
+
+export const UserService = {
+  createUser,
+  getAllUsers,
+  getUsersById,
+  updateUser,
+  deleteUser,
+};

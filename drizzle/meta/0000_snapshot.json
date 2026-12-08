@@ -1,5 +1,5 @@
 {
-  "id": "00b60cbd-4e5f-4060-af2d-5e0cdaf6c066",
+  "id": "250d619e-1ff8-4028-8826-622de16c470d",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -52,6 +52,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'customer'"
+        },
+        "refresh_token": {
+          "name": "refresh_token",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
         },
         "created_at": {
           "name": "created_at",

@@ -1,86 +1,81 @@
-import type { Context } from "hono";
-import { z } from "zod";
+import { Handler } from "hono";
+import { UserService } from "./users.service";
 
-import {
-  createUser, deleteUserById, getUserById, UserConflictError,
-} from "./users.service";
-import { createUserSchema } from "./users.validation";
-import { getAllUsers } from "./users.repository";
+// Create user
+const createUser: Handler = async (c) => {
+  const body = await c.req.json();
 
-const userIdSchema = z.string().uuid();
+  const user = await UserService.createUser(body);
 
-export async function createUserController(c: Context) {
-  let body: unknown;
+  return c.json(
+    {
+      success: true,
+      message: "User created successfully",
+      data: user,
+    },
+    201,
+  );
+};
 
-  try {
-    body = await c.req.json();
-  } catch (error) {
-    if (error instanceof SyntaxError) {
-      return c.json(
-        { success: false, message: "Invalid JSON request body" },
-        400,
-      );
-    }
-    throw error;
-  }
+const getAllUserController: Handler = async (c) => {
+  const users = await UserService.getAllUsers();
+  return c.json(
+    {
+      success: true,
+      message: "Users fetched successfully",
+      data: users,
+    },
+    200,
+  );
+};
 
-  const parsed = createUserSchema.safeParse(body);
-  if (!parsed.success) {
-    return c.json(
-      {
-        success: false,
-        message: "Invalid user data",
-        errors: parsed.error.issues.map((issue) => ({
-          field: issue.path.join("."),
-          message: issue.message,
-        })),
-      },
-      400,
-    );
-  }
+const getUsersByIdController: Handler = async (c) => {
+  const id = c.req.param("id");
 
-  try {
-    const user = await createUser(parsed.data);
-    return c.json({ success: true, data: user }, 201);
-  } catch (error) {
-    if (error instanceof UserConflictError) {
-      return c.json({ success: false, message: error.message }, 409);
-    }
-    throw error;
-  }
-}
+  const user = await UserService.getUsersById(id!);
+  return c.json(
+    {
+      success: true,
+      message: "User fetched successfully",
+      data: user,
+    },
+    200,
+  );
+};
 
-export async function getAllUserController(c: Context) {
-  const result = await getAllUsers();
-  return c.json({ success: true, data: result });
-}
+const updateUser: Handler = async (c) => {
+  const id = c.req.param("id");
+  const userData = await c.req.json();
 
+  await UserService.updateUser(id!, userData);
 
+  return c.json(
+    {
+      success: true,
+      message: "User updated successfully",
+    },
+    200,
+  );
+};
 
-export async function getUserByIdController(c: Context) {
-  const id = userIdSchema.safeParse(c.req.param("id"));
-  if (!id.success) {
-    return c.json({ success: false, message: "Invalid user id" }, 400);
-  }
+const deleteUser: Handler = async (c) => {
+  const id = c.req.param("id");
 
-  const user = await getUserById(id.data);
-  if (!user) {
-    return c.json({ success: false, message: "User not found" }, 404);
-  }
+  await UserService.deleteUser(id!);
 
-  return c.json({ success: true, data: user });
-}
+  return c.json(
+    {
+      success: true,
+      message: "User deleted successfully",
+    },
+    200,
+  );
+};
 
-export async function deleteUserByIdController(c: Context) {
-  const id = userIdSchema.safeParse(c.req.param("id"));
-  if (!id.success) {
-    return c.json({ success: false, message: "Invalid user id" }, 400);
-  }
-
-  const deleted = await deleteUserById(id.data);
-  if (!deleted) {
-    return c.json({ success: false, message: "User not found" }, 404);
-  }
-
-  return c.body(null, 204);
-}
+export const UserController = {
+  createUser,
+  getAllUserController,
+  getUsersByIdController,
+  updateUser,
+  deleteUser,
+};

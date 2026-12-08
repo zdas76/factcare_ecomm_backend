@@ -87,4 +87,5 @@ export const env = {
   JWT_REFRESH_TOKEN_EXPIRES_IN:
     process.env.JWT_REFRESH_TOKEN_EXPIRES_IN?.trim() || "7d",
   CORS_ORIGINS: parseCorsOrigins(process.env.CORS_ORIGINS),
+  HASH_ROUNDS: positiveInteger("HASH_ROUNDS", process.env.HASH_ROUNDS!),
 } as const;

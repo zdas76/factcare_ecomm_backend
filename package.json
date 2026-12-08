@@ -1,5 +1,7 @@
 {
   "name": "backend",
+  "version": "1.0.0",
+  "type": "module",
   "scripts": {
     "dev": "bun run --hot src/index.ts",
     "db:generate": "drizzle-kit generate",
@@ -7,10 +9,18 @@
     "db:push": "drizzle-kit push"
   },
   "dependencies": {
+    "@scalar/hono-api-reference": "^0.12.30",
+    "@types/bcrypt": "^6.0.0",
+    "bcrypt": "^6.0.0",
     "dotenv": "^18.0.10",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.16",
+    "hono-pino": "^0.10.3",
+    "i": "^0.3.7",
     "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "pino-pretty": "^13.2.0",
+    "stoker": "^2.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

@@ -1,17 +1,11 @@
 import { Hono } from "hono";
+import { UserController } from "./users.controllers";
 
-import {
-  createUserController,
-  deleteUserByIdController,
-  getAllUserController,
-  getUserByIdController,
-} from "./users.controllers";
+const UserRoute = new Hono()
+  .post("/", UserController.createUser)
+  .get("/", UserController.getAllUserController)
+  .get("/:id", UserController.getUsersByIdController)
+  .put("/:id", UserController.updateUser)
+  .delete("/:id", UserController.deleteUser);
 
-const route = new Hono();
-
-route.post("/", createUserController);
-route.get("/", getAllUserController);
-route.get("/:id", getUserByIdController);
-route.delete("/:id", deleteUserByIdController);
-
-export const UserRoute = route;
+export default UserRoute;

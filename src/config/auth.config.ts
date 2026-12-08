@@ -6,4 +6,7 @@ export const authConfig = {
     accessTokenExpiresIn: env.JWT_ACCESS_TOKEN_EXPIRES_IN,
     refreshTokenExpiresIn: env.JWT_REFRESH_TOKEN_EXPIRES_IN,
   },
+  bcrypt: {
+    saltRounds: env.HASH_ROUNDS,
+  },
 } as const;

@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 
 import { addressRoutes } from "../modules/address/address.route";
-import { UserRoute } from "../modules/users/users.route";
+import UserRoute from "../modules/users/users.route";
 
 const apiRoutes = new Hono();
 

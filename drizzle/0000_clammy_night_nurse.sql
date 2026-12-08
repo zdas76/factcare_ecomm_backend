@@ -7,6 +7,7 @@ CREATE TABLE "users" (
 	"phone" varchar(15) NOT NULL,
 	"password" varchar(255) NOT NULL,
 	"role" "user_role" DEFAULT 'customer' NOT NULL,
+	"refresh_token" varchar(255),
 	"created_at" timestamp DEFAULT now() NOT NULL,
 	"updated_at" timestamp DEFAULT now() NOT NULL,
 	CONSTRAINT "users_email_unique" UNIQUE("email"),

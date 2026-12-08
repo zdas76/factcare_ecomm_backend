@@ -1,27 +1,49 @@
 import { eq } from "drizzle-orm";
-
 import { db } from "../../db";
-import { users, type NewUser } from "./users.schema";
+import { users } from "./users.schema";
 
-export async function insertUser(user: NewUser) {
-  const [createdUser] = await db.insert(users).values(user).returning();
-  return createdUser;
-}
-export async function getAllUsers() {
-  const allUsers = await db.select().from(users);
-  return allUsers;
-}
+const FindUserByEmail = async (email: string) => {
+  const user = await db.query.users.findFirst({
+    where: (user) => eq(user.email, email),
+  });
 
-export async function selectUserById(id: string) {
-  const [user] = await db.select().from(users).where(eq(users.id, id)).limit(1);
-  return user;
-}
+  return user ?? null;
+};
 
-export async function removeUserById(id: string): Promise<boolean> {
-  const deletedUsers = await db
-    .delete(users)
+const CreateUser = async (userData: any) => {
+  const [result] = await db.insert(users).values(userData).returning();
+  return result;
+};
+
+const GetAllUsers = async () => {
+  const result = await db.select().from(users);
+  return result;
+};
+
+const GetUserById = async (id: string) => {
+  const [result] = await db.select().from(users).where(eq(users.id, id));
+  return result || null;
+};
+
+const UpdateUser = async (id: string, userData: any) => {
+  const [result] = await db
+    .update(users)
+    .set(userData)
     .where(eq(users.id, id))
-    .returning({ id: users.id });
+    .returning();
+  return result;
+};
 
-  return deletedUsers.length > 0;
-}
+const DeleteUser = async (id: string) => {
+  const [result] = await db.delete(users).where(eq(users.id, id)).returning();
+  return result;
+};
+
+export const UserRepository = {
+  FindUserByEmail,
+  CreateUser,
+  GetAllUsers,
+  GetUserById,
+  UpdateUser,
+  DeleteUser,
+};

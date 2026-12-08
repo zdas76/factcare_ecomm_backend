@@ -1,16 +1,17 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { logger } from "hono/logger";
 import { secureHeaders } from "hono/secure-headers";
-
 import { appConfig } from "./config/app.config";
 import { corsConfig } from "./config/cors.config";
+import { notFound, onError } from "stoker/middlewares";
 
 import apiRoutes from "./routes";
+import { Scalar } from "@scalar/hono-api-reference";
+import { logger } from "hono/logger";
 
-const app = new Hono();
+const app = new Hono({ strict: false });
 
-app.use("*", logger());
+app.use(logger());
 app.use("*", secureHeaders());
 
 app.use("/api/*", cors(corsConfig));
@@ -23,5 +24,20 @@ app.get("/", (c) => {
 });
 
 app.route(appConfig.apiPrefix, apiRoutes);
+
+app.get(
+  "/doc",
+  Scalar({
+    url: "/doc",
+    theme: "purple",
+    title: "FastCare E-commerce API",
+    layout: "classic",
+    defaultHttpClient: "node/fetch",
+  }),
+);
+
+app.onError(onError);
+
+app.notFound(notFound);
 
 export default app;
