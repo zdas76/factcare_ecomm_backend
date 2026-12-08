@@ -3,22 +3,41 @@ import userRoutes from "../modules/users/users.route";
 
 const apiRoutes = new Hono();
 
-apiRoutes.get("/", (c) =>
-  c.json({
-    success: true,
-    message: "FastCare API v1 is running s",
-  }),
-);
-apiRoutes.route("/users", userRoutes);
+const moduleRoutes = [
+  // {
+  //   path: "/auth",
+  //   route: AuthRoutes,
+  // },
+  // {
+  //   path: "/category",
+  //   route: CategoryRouter,
+  // },
+  // {
+  //   path: "/sub-category",
+  //   route: SubCategoryRouter,
+  // },
+  // {
+  //   path: "/user",
+  //   route: UserRoute,
+  // },
+  // {
+  //   path: "/unit",
+  //   route: UnitRoute,
+  // },
+  // {
+  //   path: "/product",
+  //   route: ProductRoute,
+  // },
+  // {
+  //   path: "/inventory",
+  //   route: InventoryRoute,
+  // },
+  {
+    path: "/user",
+    route: userRoutes,
+  },
+];
 
-apiRoutes.all("*", (c) =>
-  c.json(
-    {
-      success: false,
-      message: "API route not found",
-    },
-    404,
-  ),
-);
+moduleRoutes.forEach((route) => apiRoutes.route(route.path, route.route));
 
 export default apiRoutes;
