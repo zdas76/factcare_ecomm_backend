@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import userRoutes from "../modules/users/users.route";
+import { addressRoutes } from "../modules/address/address.route";
 
 const apiRoutes = new Hono();
 
@@ -8,6 +9,14 @@ const moduleRoutes = [
   //   path: "/auth",
   //   route: AuthRoutes,
   // },
+  {
+    path: "/user",
+    route: userRoutes,
+  },
+  {
+    path: "/address", 
+    route: addressRoutes,
+  }
   // {
   //   path: "/category",
   //   route: CategoryRouter,
@@ -32,10 +41,7 @@ const moduleRoutes = [
   //   path: "/inventory",
   //   route: InventoryRoute,
   // },
-  {
-    path: "/user",
-    route: userRoutes,
-  },
+
 ];
 
 moduleRoutes.forEach((route) => apiRoutes.route(route.path, route.route));
