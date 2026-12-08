@@ -7,11 +7,11 @@ import {
   getUserByIdController,
 } from "./users.controllers";
 
-const userRoutes = new Hono();
+const route = new Hono();
 
-userRoutes.post("/", createUserController);
-userRoutes.get("/", getAllUserController);
-userRoutes.get("/:id", getUserByIdController);
-userRoutes.delete("/:id", deleteUserByIdController);
+route.post("/", createUserController);
+route.get("/", getAllUserController);
+route.get("/:id", getUserByIdController);
+route.delete("/:id", deleteUserByIdController);
 
-export default userRoutes;
+export const UserRoute = route;
