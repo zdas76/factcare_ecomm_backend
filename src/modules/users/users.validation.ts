@@ -1,14 +1,14 @@
 import { z } from "zod";
 
 export const userRoleEnum = z.enum(["customer", "admin", "super_admin"]);
-
 // Create User
 export const createUserSchema = z.object({
   name: z.string().min(2).max(100),
+  addressId: z.string().uuid(),
   email: z.string().email().optional(),
   phone: z.string().min(6).max(15),
   password: z.string().min(8),
-  role: userRoleEnum.default("customer"),
+  role: z.literal("customer").default("customer"),
 });
 
 // Update User
@@ -26,6 +26,7 @@ export const loginUserSchema = z.object({
 export const userResponseSchema = z.object({
   id: z.string().uuid(),
   name: z.string(),
+  addressId: z.string().uuid(),
   email: z.string().email().nullable(),
   phone: z.string(),
   role: userRoleEnum,
