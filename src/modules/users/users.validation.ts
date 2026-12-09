@@ -9,6 +9,7 @@ export const createUserSchema = z.object({
   phone: z.string().min(6).max(15),
   password: z.string().min(8),
   role: z.literal("admin").default("admin"),
+  isDeleted: z.boolean().default(false),
 });
 
 // Update User

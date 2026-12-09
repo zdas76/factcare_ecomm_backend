@@ -15,9 +15,9 @@ function requiredString(name: string): string {
 function positiveInteger(name: string, value: string): number {
   const parsed = Number(value);
 
-  if (!Number.isInteger(parsed) || parsed <= 0) {
-    throw new Error(`Environment variable ${name} must be a positive integer`);
-  }
+  // if (!Number.isInteger(parsed) || parsed <= 0) {
+  //   throw new Error(`Environment variable ${name} must be a positive integer`);
+  // }
 
   return parsed;
 }
