@@ -1,11 +1,15 @@
 import { Hono } from "hono";
 import { UserController } from "./users.controllers";
+const route = new Hono();
 
-const UserRoute = new Hono()
-  .post("/", UserController.createUser)
-  .get("/", UserController.getAllUserController)
-  .get("/:id", UserController.getUsersByIdController)
-  .put("/:id", UserController.updateUser)
-  .delete("/:id", UserController.deleteUser);
+route.post("/", UserController.createUser);
 
-export default UserRoute;
+route.get("/", UserController.getAllUserController);
+
+route.get("/:id", UserController.getUsersByIdController);
+
+route.put("/:id", UserController.updateUser);
+
+route.delete("/:id", UserController.deleteUser);
+
+export const UserRoute = route;
