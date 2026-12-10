@@ -4,9 +4,7 @@ import { UserService } from "./users.service";
 // Create user
 const createUser: Handler = async (c) => {
   const body = await c.req.json();
-
   const user = await UserService.createUser(body);
-
   return c.json(
     {
       success: true,

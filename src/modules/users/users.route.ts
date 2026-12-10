@@ -8,7 +8,7 @@ route.get("/", UserController.getAllUserController);
 
 route.get("/:id", UserController.getUsersByIdController);
 
-route.put("/:id", UserController.updateUser);
+route.patch("/:id", UserController.updateUser);
 
 route.delete("/:id", UserController.deleteUser);
 

@@ -1,0 +1,1 @@
+ALTER TABLE "categories" ADD COLUMN "slug" varchar(100) NOT NULL;
