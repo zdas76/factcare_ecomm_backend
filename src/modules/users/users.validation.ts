@@ -4,10 +4,11 @@ export const userRoleEnum = z.enum(["admin", "super_admin"]);
 // Create User
 export const createUserSchema = z.object({
   name: z.string().min(2).max(100),
-  addressId: z.string().uuid(),
+  address: z.string().max(255),
   email: z.string().email().optional(),
   phone: z.string().min(6).max(15),
   password: z.string().min(8),
+  // refresh_token: z.string().optional(),
   role: z.literal("admin").default("admin"),
   isDeleted: z.boolean().default(false),
 });

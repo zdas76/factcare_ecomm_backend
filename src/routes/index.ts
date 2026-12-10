@@ -2,6 +2,9 @@ import { Hono } from "hono";
 
 import { addressRoutes } from "../modules/address/address.route";
 import { UserRoute } from "../modules/users/users.route";
+import { categoryRoute } from "../modules/category/category.route";
+import { subCategoryRoute } from "../modules/subCategor/subCategor.route";
+import { unitRoute } from "../modules/unit/unit.route";
 
 const apiRoutes = new Hono();
 
@@ -18,21 +21,21 @@ const moduleRoutes = [
     path: "/address",
     route: addressRoutes,
   },
-  // {
-  //   path: "/category",
-  //   route: CategoryRouter,
-  // },
-  // {
-  //   path: "/sub-category",
-  //   route: SubCategoryRouter,
-  // },
+  {
+    path: "/category",
+    route: categoryRoute,
+  },
+  {
+    path: "/sub-category",
+    route: subCategoryRoute,
+  },
+  {
+    path: "/unit",
+    route: unitRoute,
+  },
   // {
   //   path: "/user",
   //   route: UserRoute,
-  // },
-  // {
-  //   path: "/unit",
-  //   route: UnitRoute,
   // },
   // {
   //   path: "/product",

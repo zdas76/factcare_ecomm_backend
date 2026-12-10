@@ -2,14 +2,14 @@ import { UserRepository } from "./users.repository";
 import bcrypt from "bcrypt";
 
 const createUser = async (userData: any) => {
+
   const existingUser = await UserRepository.FindUserByEmail(userData.email);
-
-  console.log("Received User Data:", existingUser);
-
   if (existingUser) {
     throw new Error("User with this email already exists");
   }
 
+  console.log("Received User Data:", userData);
+  
   const hashedPassword = await bcrypt.hash(userData.password, 10);
   const newUser = { ...userData, password: hashedPassword };
 

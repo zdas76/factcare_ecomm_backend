@@ -1,5 +1,5 @@
 {
-  "id": "250d619e-1ff8-4028-8826-622de16c470d",
+  "id": "dd0ef762-e984-42b5-9f82-d23baac20a9f",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -21,11 +21,11 @@
           "primaryKey": false,
           "notNull": true
         },
-        "address_id": {
-          "name": "address_id",
-          "type": "uuid",
+        "address": {
+          "name": "address",
+          "type": "varchar(255)",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "email": {
           "name": "email",
@@ -51,13 +51,7 @@
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": true,
-          "default": "'customer'"
-        },
-        "refresh_token": {
-          "name": "refresh_token",
-          "type": "varchar(255)",
-          "primaryKey": false,
-          "notNull": false
+          "default": "'admin'"
         },
         "created_at": {
           "name": "created_at",
@@ -72,6 +66,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "is_deleted": {
+          "name": "is_deleted",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
         }
       },
       "indexes": {},
@@ -103,7 +104,6 @@
       "name": "user_role",
       "schema": "public",
       "values": [
-        "customer",
         "admin",
         "super_admin"
       ]
