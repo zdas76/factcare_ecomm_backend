@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "../../db";
 import { users } from "./users.schema";
+import { UserResponse } from "./users.validation";
 
 const FindUserByEmail = async (email: string) => {
   const user = await db.query.users.findFirst({
