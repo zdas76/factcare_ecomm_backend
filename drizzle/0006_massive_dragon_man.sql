@@ -1,0 +1,1 @@
+ALTER TABLE "units" ADD COLUMN "is_deleted" varchar(5) DEFAULT 'false' NOT NULL;

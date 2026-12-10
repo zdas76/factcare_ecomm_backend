@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { db } from "../../db";
 import { users } from "./users.schema";
 
@@ -6,7 +6,6 @@ const FindUserByEmail = async (email: string) => {
   const user = await db.query.users.findFirst({
     where: (user) => eq(user.email, email),
   });
-
   return user ?? null;
 };
 
@@ -16,9 +15,12 @@ const CreateUser = async (userData: any) => {
 };
 
 const GetAllUsers = async () => {
-  const result = await db.select().from(users);
-  return result;
-};
+  const result = await db
+    .select()
+    .from(users)
+    .where(eq(users.isDeleted, false)).orderBy(desc(users.createdAt));
+  return result
+}
 
 const GetUserById = async (id: string) => {
   const [result] = await db.select().from(users).where(eq(users.id, id));
@@ -35,7 +37,7 @@ const UpdateUser = async (id: string, userData: any) => {
 };
 
 const DeleteUser = async (id: string) => {
-  const [result] = await db.delete(users).where(eq(users.id, id)).returning();
+  const [result] = await db.update(users).set({ isDeleted: true }).where(eq(users.id, id)).returning();
   return result;
 };
 
