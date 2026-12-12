@@ -4,10 +4,10 @@ import { secureHeaders } from "hono/secure-headers";
 import { appConfig } from "./config/app.config";
 import { corsConfig } from "./config/cors.config";
 import { notFound, onError } from "stoker/middlewares";
-
-import apiRoutes from "./routes";
+import apiRoutes from "./app/routes";
 import { Scalar } from "@scalar/hono-api-reference";
 import { logger } from "hono/logger";
+import { globalErrorHandler } from "./app/middlewares/globalErrorHandelers";
 
 const app = new Hono({ strict: false });
 
@@ -36,7 +36,7 @@ app.get(
   }),
 );
 
-app.onError(onError);
+app.onError(globalErrorHandler);
 
 app.notFound(notFound);
 

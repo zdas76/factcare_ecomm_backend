@@ -9,6 +9,7 @@
     "db:push": "drizzle-kit push"
   },
   "dependencies": {
+    "@hono/standard-validator": "^0.4.1",
     "@scalar/hono-api-reference": "^0.12.30",
     "@types/bcrypt": "^6.0.0",
     "bcrypt": "^6.0.0",
