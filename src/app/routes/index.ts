@@ -6,6 +6,7 @@ import { categoryRoute } from "../modules/category/category.route";
 import { subCategoryRoute } from "../modules/subCategor/subCategor.route";
 import { unitRoute } from "../modules/unit/unit.route";
 import { productImageRoute } from "../modules/product_image/product_image.route";
+import productRoutes from "../modules/product/product.route";
 
 const apiRoutes = new Hono();
 
@@ -35,6 +36,10 @@ const moduleRoutes = [
     route: unitRoute,
   },
   {
+    path: "/product",
+    route: productRoutes,
+  },
+  {
     path: "/product-image",
     route: productImageRoute,
   },
@@ -52,6 +57,6 @@ const moduleRoutes = [
   // },
 ];
 
-moduleRoutes.forEach((route) => apiRoutes.route(route.path, route.route));
+moduleRoutes.forEach((route: { path: string; route: any }) => apiRoutes.route(route.path, route.route));
 
 export default apiRoutes;

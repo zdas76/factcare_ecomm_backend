@@ -5,8 +5,22 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1797100322821,
-      "tag": "0000_overrated_karnak",
+      "when": 1797176714097,
+      "tag": "0000_simple_hulk",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797176993149,
+      "tag": "0001_flaky_siren",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797177240122,
+      "tag": "0002_cool_photon",
       "breakpoints": true
     }
   ]

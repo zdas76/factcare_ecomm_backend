@@ -1,181 +1,60 @@
-import {
-  and,
-  asc,
-  count,
-  desc,
-  eq,
-  gte,
-  ilike,
-  isNull,
-  lte,
-  type SQL,
-} from "drizzle-orm";
 
+import { desc, eq, or } from "drizzle-orm";
 import { db } from "../../db";
+import { products } from "./product.schema";
+import { TCreateProduct } from "./product.validation";
+import { subCategories } from "../subCategor/subCategor.schema";
+import { units } from "../unit/unit.schema";
 
-import { products } from "../../db/schema/products.schema";
+export const findProductByNameAndSlug = async (name?: string, slug?: string) => {
+    const conditions = [];
+    if (name) {
+        conditions.push(eq(products.name, name));
+    }
+    if (slug) {
+        conditions.push(eq(products.slug, slug));
+    }
+    if (conditions.length === 0) return null;
+    const [result] = await db.select().from(products).where(or(...conditions))
+    return result || null;
+}
 
-import type { NewProduct, ProductQuery } from "./product.types";
+export const createProduct = async (data: TCreateProduct) => {
+    const [result] = await db.insert(products).values(data).returning();
+    return result || null;
+}
 
-const activeProductCondition = isNull(products.deletedAt);
+export const getAllProduct = async () => {
+    const result = await db.select().from(products).where(
+        eq(products.is_deleted, false)
+    ).orderBy(desc(products.created_at))
+        .leftJoin(
+            subCategories,
+            eq(products.sub_category_id, subCategories.id)
+        )
+        .leftJoin(
+            units,
+            eq(products.unit_id, units.id)
+        )
+    return result;
+}
+export const getProductById = async (id: number) => {
+    const [result] = await db.select().from(products).where(
+        or(
+            eq(products.is_deleted, false),
+            eq(products.id, id)
+        )
+    )
+    if (!result) {
+        throw new Error("product not found")
+    }
+    return result;
+}
 
-// Create product
-export const createProduct = async (data: NewProduct) => {
-  const [product] = await db.insert(products).values(data).returning();
 
-  return product;
-};
-
-// Get all products with filters and pagination
-export const findAllProducts = async (query: ProductQuery) => {
-  const {
-    page = 1,
-    limit = 10,
-    search,
-    categoryId,
-    brandId,
-    minPrice,
-    maxPrice,
-    isActive,
-    sortBy = "createdAt",
-    sortOrder = "desc",
-  } = query;
-
-  const conditions: SQL[] = [activeProductCondition];
-
-  if (search) {
-    conditions.push(ilike(products.name, `%${search}%`));
-  }
-
-  if (categoryId !== undefined) {
-    conditions.push(eq(products.categoryId, categoryId));
-  }
-
-  if (brandId !== undefined) {
-    conditions.push(eq(products.brandId, brandId));
-  }
-
-  if (minPrice !== undefined) {
-    conditions.push(gte(products.price, String(minPrice)));
-  }
-
-  if (maxPrice !== undefined) {
-    conditions.push(lte(products.price, String(maxPrice)));
-  }
-
-  if (isActive !== undefined) {
-    conditions.push(eq(products.isActive, isActive));
-  }
-
-  const whereCondition = and(...conditions);
-
-  const sortColumns = {
-    createdAt: products.createdAt,
-    updatedAt: products.updatedAt,
-    name: products.name,
-    price: products.price,
-  };
-
-  const sortColumn = sortColumns[sortBy];
-
-  const orderBy = sortOrder === "asc" ? asc(sortColumn) : desc(sortColumn);
-
-  const offset = (page - 1) * limit;
-
-  const [data, totalResult] = await Promise.all([
-    db
-      .select()
-      .from(products)
-      .where(whereCondition)
-      .orderBy(orderBy)
-      .limit(limit)
-      .offset(offset),
-
-    db.select({ total: count() }).from(products).where(whereCondition),
-  ]);
-
-  const total = Number(totalResult[0]?.total ?? 0);
-
-  return {
-    data,
-    pagination: {
-      page,
-      limit,
-      total,
-      totalPages: Math.ceil(total / limit),
-    },
-  };
-};
-
-// Find product by ID
-export const findProductById = async (id: number) => {
-  const [product] = await db
-    .select()
-    .from(products)
-    .where(and(eq(products.id, id), activeProductCondition))
-    .limit(1);
-
-  return product ?? null;
-};
-
-// Find product by slug
-export const findProductBySlug = async (slug: string) => {
-  const [product] = await db
-    .select()
-    .from(products)
-    .where(and(eq(products.slug, slug), activeProductCondition))
-    .limit(1);
-
-  return product ?? null;
-};
-
-// Find product by slug excluding current ID
-export const findProductBySlugExceptId = async (slug: string, id: number) => {
-  const [product] = await db
-    .select()
-    .from(products)
-    .where(and(eq(products.slug, slug), activeProductCondition))
-    .limit(1);
-
-  return product && product.id !== id ? product : null;
-};
-
-// Find product by SKU
-export const findProductBySku = async (sku: string) => {
-  const [product] = await db
-    .select()
-    .from(products)
-    .where(and(eq(products.sku, sku), activeProductCondition))
-    .limit(1);
-
-  return product ?? null;
-};
-
-// Update product
-export const updateProduct = async (id: number, data: Partial<NewProduct>) => {
-  const [product] = await db
-    .update(products)
-    .set({
-      ...data,
-      updatedAt: new Date(),
-    })
-    .where(and(eq(products.id, id), activeProductCondition))
-    .returning();
-
-  return product ?? null;
-};
-
-// Soft delete product
-export const deleteProduct = async (id: number) => {
-  const [product] = await db
-    .update(products)
-    .set({
-      deletedAt: new Date(),
-      isActive: false,
-      updatedAt: new Date(),
-    })
-    .where(and(eq(products.id, id), activeProductCondition))
-    .returning();
-
-  return product ?? null;
-};
+export const productRepository = {
+    findProductByNameAndSlug,
+    createProduct,
+    getAllProduct,
+    getProductById
+}

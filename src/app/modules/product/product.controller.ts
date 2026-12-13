@@ -1,22 +1,15 @@
 import type { Handler } from "hono";
 
-import * as productService from "./product.service";
 
 import { PRODUCT_MESSAGES } from "./product.constants";
+import { TCreateProduct } from "./product.validation";
+import { productService } from "./product.service";
 
-import type {
-  CreateProductInput,
-  UpdateProductInput,
-  ProductIdInput,
-  ProductQueryInput,
-} from "./product.validation";
 
 // Create product
 export const createProduct: Handler = async (c) => {
-  const body = c.req.valid("json") as CreateProductInput;
-
+  const body = await c.req.json() as TCreateProduct;
   const product = await productService.createProduct(body);
-
   return c.json(
     {
       success: true,
@@ -29,69 +22,71 @@ export const createProduct: Handler = async (c) => {
 
 // Get all products
 export const getAllProducts: Handler = async (c) => {
-  const query = c.req.valid("query") as ProductQueryInput;
-
+  const query = c.req.query() as Record<string, string>;
   const result = await productService.getAllProducts(query);
-
   return c.json({
     success: true,
     message: PRODUCT_MESSAGES.FETCHED,
-    ...result,
+    data: result,
   });
 };
 
 // Get product by ID
-export const getProductById: Handler = async (c) => {
-  const { id } = c.req.valid("param") as ProductIdInput;
+// export const getProductById: Handler = async (c) => {
+//   const { id } = c.req.query()
 
-  const product = await productService.getProductById(id);
+//   const product = await productService.getProductById(Number(id));
 
-  return c.json({
-    success: true,
-    message: PRODUCT_MESSAGES.FOUND,
-    data: product,
-  });
-};
+//   return c.json({
+//     success: true,
+//     message: PRODUCT_MESSAGES.FOUND,
+//     data: product,
+//   });
+// };
 
 // Get product by slug
-export const getProductBySlug: Handler = async (c) => {
-  const { slug } = c.req.valid("param") as {
-    slug: string;
-  };
+// export const getProductBySlug: Handler = async (c) => {
+//   const { slug } = c.req.query() as {
+//     slug: string;
+//   };
+//   const product = await productService(slug);
 
-  const product = await productService.getProductBySlug(slug);
-
-  return c.json({
-    success: true,
-    message: PRODUCT_MESSAGES.FOUND,
-    data: product,
-  });
-};
+//   return c.json({
+//     success: true,
+//     message: PRODUCT_MESSAGES.FOUND,
+//     data: product,
+//   });
+// };
 
 // Update product
-export const updateProduct: Handler = async (c) => {
-  const { id } = c.req.valid("param") as ProductIdInput;
+// export const updateProduct: Handler = async (c) => {
+//   const { id } = c.req.query();
 
-  const body = c.req.valid("json") as UpdateProductInput;
+//   const body = await c.req.json()
 
-  const product = await productService.updateProduct(id, body);
+//   const product = await productService.updateProduct(id, body);
 
-  return c.json({
-    success: true,
-    message: PRODUCT_MESSAGES.UPDATED,
-    data: product,
-  });
-};
+//   return c.json({
+//     success: true,
+//     message: PRODUCT_MESSAGES.UPDATED,
+//     data: product,
+//   });
+// };
 
 // Delete product
-export const deleteProduct: Handler = async (c) => {
-  const { id } = c.req.valid("param") as ProductIdInput;
+// export const deleteProduct: Handler = async (c) => {
+//   const { id } = c.req.query()
+//   const product = await productService.deleteProduct(Number(id));
+//   return c.json({
+//     success: true,
+//     message: PRODUCT_MESSAGES.DELETED,
+//     data: product,
+//   });
+// };
 
-  const product = await productService.deleteProduct(id);
 
-  return c.json({
-    success: true,
-    message: PRODUCT_MESSAGES.DELETED,
-    data: product,
-  });
-};
+export const productController = {
+  createProduct,
+  getAllProducts,
+  // getProductById,
+}

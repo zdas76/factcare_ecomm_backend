@@ -8,6 +8,7 @@ import apiRoutes from "./app/routes";
 import { Scalar } from "@scalar/hono-api-reference";
 import { logger } from "hono/logger";
 import { globalErrorHandler } from "./app/middlewares/globalErrorHandelers";
+import { serveStatic } from "@hono/bun";
 
 const app = new Hono({ strict: false });
 
@@ -15,6 +16,18 @@ app.use(logger());
 app.use("*", secureHeaders());
 
 app.use("/api/*", cors(corsConfig));
+
+
+// Static uploads for serve the image from front end
+app.use(
+  "/uploads/*",
+  serveStatic({
+    root: "./",
+  }),
+);
+
+// app.use("/api/*", cors(corsConfig));
+
 
 app.get("/", (c) => {
   return c.json({

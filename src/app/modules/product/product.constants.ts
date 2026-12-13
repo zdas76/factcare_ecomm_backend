@@ -21,5 +21,7 @@ export const PRODUCT_MESSAGES = {
   DELETED: "Product deleted successfully",
   NOT_FOUND: "Product not found",
   SLUG_EXISTS: "Product slug already exists",
+  NAME_EXISTS: "Product name already exists",
   SKU_EXISTS: "Product SKU already exists",
+
 } as const;

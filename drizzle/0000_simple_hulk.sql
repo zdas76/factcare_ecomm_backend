@@ -17,14 +17,37 @@ CREATE TABLE "categories" (
 CREATE TABLE "product_images" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"product_id" integer NOT NULL,
-	"alt_text" varchar(255) NOT NULL,
+	"alt_text" varchar(255),
 	"sort" integer DEFAULT 0 NOT NULL,
 	"large_img" varchar NOT NULL,
 	"thumb_img" varchar NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "products" (
-	"id" integer PRIMARY KEY NOT NULL
+	"id" integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "products_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 START WITH 1 CACHE 1),
+	"name" varchar(255) NOT NULL,
+	"made_in" varchar(255),
+	"description" text,
+	"short_description" text,
+	"sub_category_id" integer NOT NULL,
+	"product_type" "product_type" DEFAULT 'simple' NOT NULL,
+	"status" "product_status" DEFAULT 'unPublished' NOT NULL,
+	"stock" "product_stock" DEFAULT 'Upcoming' NOT NULL,
+	"unit_id" integer NOT NULL,
+	"mrp" numeric(12, 2),
+	"sale_price" numeric(12, 2) NOT NULL,
+	"offer_price" numeric(12, 2),
+	"meta_title" varchar(255),
+	"warning" varchar(255),
+	"meta_description" varchar(255),
+	"slug" varchar(255) NOT NULL,
+	"sku" varchar(100),
+	"is_deleted" boolean DEFAULT false NOT NULL,
+	"created_at" timestamp DEFAULT now() NOT NULL,
+	"updated_at" timestamp DEFAULT now() NOT NULL,
+	CONSTRAINT "products_name_unique" UNIQUE("name"),
+	CONSTRAINT "products_slug_unique" UNIQUE("slug"),
+	CONSTRAINT "products_sku_unique" UNIQUE("sku")
 );
 --> statement-breakpoint
 CREATE TABLE "sub_categories" (
