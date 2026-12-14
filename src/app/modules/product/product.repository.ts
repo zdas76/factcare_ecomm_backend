@@ -5,6 +5,7 @@ import { products } from "./product.schema";
 import { TCreateProduct } from "./product.validation";
 import { subCategories } from "../subCategor/subCategor.schema";
 import { units } from "../unit/unit.schema";
+import { productImages } from "../product_image/product_image.schema";
 
 export const findProductByNameAndSlug = async (name?: string, slug?: string) => {
     const conditions = [];
@@ -35,6 +36,9 @@ export const getAllProduct = async () => {
         .leftJoin(
             units,
             eq(products.unit_id, units.id)
+        ).leftJoin(
+            productImages,
+            eq(products.id, productImages.productId),
         )
     return result;
 }

@@ -1,22 +1,23 @@
+import { relations } from "drizzle-orm";
 import { pgTable, varchar, text, integer, numeric, boolean, timestamp, pgEnum } from "drizzle-orm/pg-core";
+import { productImages } from "../product_image/product_image.schema";
+import { subCategories } from "../subCategor/subCategor.schema";
+import { units } from "../unit/unit.schema";
 
 export const productTypeEnum = pgEnum("product_type", [
     "simple",
     "variable",
 ]);
-
 export const productStatusEnum = pgEnum("product_status", [
     "published",
     "unpublished",
     "draft",
 ]);
-
 export const productStockEnum = pgEnum("product_stock", [
     "in_stock",
     "out_of_stock",
     "upcoming",
 ]);
-
 // Products Table
 export const products = pgTable("products", {
     id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
@@ -41,6 +42,21 @@ export const products = pgTable("products", {
     created_at: timestamp("created_at").defaultNow().notNull(),
     updated_at: timestamp("updated_at").defaultNow().notNull(),
 });
+export const productRelations = relations(products, ({ many, one }) => ({
+    images: many(productImages),
+
+    subCategory: one(subCategories, {
+        fields: [products.sub_category_id],
+        references: [subCategories.id]
+    }),
+
+    unit: one(units, {
+        fields: [products.unit_id],
+        references: [units.id]
+    })
+})
+)
+
 // Types
 export type TProduct = typeof products.$inferSelect;
 export type TCreateProduct = typeof products.$inferInsert;
