@@ -26,21 +26,16 @@ export const createProduct = async (data: TCreateProduct) => {
 }
 
 export const getAllProduct = async () => {
-    const result = await db.select().from(products).where(
-        eq(products.is_deleted, false)
-    ).orderBy(desc(products.created_at))
-        .leftJoin(
-            subCategories,
-            eq(products.sub_category_id, subCategories.id)
-        )
-        .leftJoin(
-            units,
-            eq(products.unit_id, units.id)
-        ).leftJoin(
-            productImages,
-            eq(products.id, productImages.productId),
-        )
-    return result;
+    const result = await db.query.products.findMany({
+        where: eq(products.is_deleted, false),
+        orderBy: desc(products.created_at),
+        with: {
+            images: true,
+            unit: true,
+            subCategory: true
+        }
+    })
+    return result
 }
 export const getProductById = async (id: number) => {
     const [result] = await db.select().from(products).where(
