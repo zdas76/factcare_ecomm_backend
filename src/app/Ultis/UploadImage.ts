@@ -7,13 +7,17 @@ const app = new Hono();
 
 // Ensure the uploads directory exists
 const TAHMAS_DIR = "./uploads/thumbs";
-await mkdir(TAHMAS_DIR, { recursive: true });
+mkdir(TAHMAS_DIR, { recursive: true });
 
 const PRODUCT_DIR = "./uploads/products";
-await mkdir(PRODUCT_DIR, { recursive: true });
+mkdir(PRODUCT_DIR, { recursive: true });
 
 const USER_DIR = "./uploads/users";
-await mkdir(USER_DIR, { recursive: true });
+mkdir(USER_DIR, { recursive: true });
+
+const CATEGORY_DIR = "./uploads/categories";
+mkdir(CATEGORY_DIR, { recursive: true });
+
 
 export type UploadedProductImage = {
   thumbnailFilePath: string;
@@ -80,7 +84,6 @@ export const UploadProductImage: MiddlewareHandler<
   );
 
   c.req.json = async <T = unknown>(): Promise<T> => productImages as T;
-
   await next();
 };
 
@@ -106,6 +109,48 @@ export const UploadUserImage = async (c: Context, next: Next) => {
   await Bun.write(profileImg, UserResizedBytes);
 
   c.req.json = async <T = unknown>(): Promise<T> => profileImg as T;
+
+  await next();
+};
+
+// upload Category Image Function -------------------------------------------------
+export const categoryImage = async (c: Context, next: Next) => {
+  const body = await c.req.parseBody();
+  const file = body["image"];
+
+  if (!(file instanceof File)) {
+    return c.json(
+      {
+        success: false,
+        message: "Image is required",
+      },
+      400,
+    );
+  }
+
+  const { name } = parse(file.name);
+  const resizedBytes = await new Bun.Image(file)
+    .resize(900, 900, { fit: "inside", withoutEnlargement: true })
+    .webp({ quality: 80 })
+    .bytes();
+
+  const fileName = `${Date.now()}-${name}.webp`;
+  const imageUrl = join(CATEGORY_DIR, fileName).replace(/\\/g, "/");
+
+  await Bun.write(imageUrl, resizedBytes);
+
+  const payload = {
+    name: body["name"],
+    slug: body["slug"],
+    description: body["description"],
+    showTop: body["showTop"] === "true",
+    ...(body["sortOrder"] !== undefined
+      ? { sortOrder: Number(body["sortOrder"]) }
+      : {}),
+    imageUrl,
+  };
+
+  c.req.json = async <T = unknown>(): Promise<T> => payload as T;
 
   await next();
 };

@@ -29,6 +29,20 @@
       "when": 1797280396455,
       "tag": "0003_familiar_mysterio",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797517148054,
+      "tag": "0004_shallow_silver_centurion",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797517801179,
+      "tag": "0005_rapid_venus",
+      "breakpoints": true
     }
   ]
 }

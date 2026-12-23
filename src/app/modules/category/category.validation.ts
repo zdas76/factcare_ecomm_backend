@@ -4,7 +4,7 @@ export const createCategorySchema = z.object({
     name: z.string().min(2).max(100),
     slug: z.string().min(2).max(100),
     description: z.string().max(255).optional(),
-    imageUrl: z.string().url().optional(),
+    imageUrl: z.string().min(1),
     showTop: z.boolean(),
     sortOrder: z.number().int().optional(),
 });

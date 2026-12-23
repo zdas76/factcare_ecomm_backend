@@ -37,6 +37,7 @@ export const getAllProduct = async () => {
     })
     return result
 }
+
 export const getProductById = async (id: number) => {
     const [result] = await db.select().from(products).where(
         or(

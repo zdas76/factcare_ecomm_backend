@@ -1,9 +1,9 @@
-import { Handler } from "hono";
+import { Context, Handler } from "hono";
 import { categoryService } from "./category.service";
 import { sendResponse } from "../../helper/sendResponse";
 
 // Create Category
-const createCategory: Handler = async (c) => {
+const createCategory = async (c: Context) => {
   const body = await c.req.json();
   const category = await categoryService.createCategory(body);
   return c.json(

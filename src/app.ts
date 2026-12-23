@@ -13,7 +13,11 @@ import { serveStatic } from "@hono/bun";
 const app = new Hono({ strict: false });
 
 app.use(logger());
-app.use("*", secureHeaders());
+app.use("*",
+  secureHeaders({
+    crossOriginResourcePolicy: "cross-origin",
+  })
+);
 
 app.use("/api/*", cors(corsConfig));
 

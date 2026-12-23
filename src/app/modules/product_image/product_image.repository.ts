@@ -7,7 +7,6 @@ import type {
 } from "./product_image.validation";
 
 const createProductImage = async (data: CreateProductImageInput[]) => {
-  console.log(data);
   const productImage = await db.insert(productImages).values(data).returning();
 
   return productImage;
