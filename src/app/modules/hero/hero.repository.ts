@@ -27,9 +27,7 @@ const getHeroById = async (id: number) => {
 };
 
 const updateHero = async (id: number, data: UpdateHeroInput) => {
-  const [hero] = await db
-    .update(heroes)
-    .set({ ...data, updatedAt: new Date() })
+  const [hero] = await db.update(heroes).set({ ...data, updatedAt: new Date() })
     .where(and(eq(heroes.id, id), eq(heroes.isDeleted, false)))
     .returning();
 

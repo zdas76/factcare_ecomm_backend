@@ -7,16 +7,16 @@ const app = new Hono();
 
 // Ensure the uploads directory exists
 const TAHMAS_DIR = "./uploads/thumbs";
-mkdir(TAHMAS_DIR, { recursive: true });
+await mkdir(TAHMAS_DIR, { recursive: true });
 
 const PRODUCT_DIR = "./uploads/products";
-mkdir(PRODUCT_DIR, { recursive: true });
+await mkdir(PRODUCT_DIR, { recursive: true });
 
 const USER_DIR = "./uploads/users";
-mkdir(USER_DIR, { recursive: true });
+await mkdir(USER_DIR, { recursive: true });
 
 const CATEGORY_DIR = "./uploads/categories";
-mkdir(CATEGORY_DIR, { recursive: true });
+await mkdir(CATEGORY_DIR, { recursive: true });
 
 
 export type UploadedProductImage = {

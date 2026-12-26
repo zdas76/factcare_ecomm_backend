@@ -1,10 +1,42 @@
 import { Context, Handler } from "hono";
+import { parseBody } from "../../Ultis/parseBody";
 import { categoryService } from "./category.service";
 import { sendResponse } from "../../helper/sendResponse";
+import {
+  createCategorySchema,
+  updateCategorySchema,
+} from "./category.validation";
+
+const CATEGORY_DIR = "./uploads/categories";
+
+const parseCategoryBody = async (c: Context) => {
+  const rawBody = await parseBody<Record<string, unknown>>(c, {
+    uploadDir: CATEGORY_DIR,
+    quality: 80,
+  });
+
+  const imageUrl = rawBody.imageUrl ?? rawBody.image;
+
+  return {
+    ...rawBody,
+    ...(imageUrl !== undefined ? { imageUrl } : {}),
+    ...(rawBody.showTop !== undefined
+      ? {
+          showTop:
+            typeof rawBody.showTop === "string"
+              ? rawBody.showTop === "true"
+              : rawBody.showTop,
+        }
+      : {}),
+    ...(rawBody.sortOrder !== undefined && rawBody.sortOrder !== ""
+      ? { sortOrder: Number(rawBody.sortOrder) }
+      : {}),
+  };
+};
 
 // Create Category
 const createCategory = async (c: Context) => {
-  const body = await c.req.json();
+  const body = createCategorySchema.parse(await parseCategoryBody(c));
   const category = await categoryService.createCategory(body);
   return c.json(
     {
@@ -33,7 +65,7 @@ const getCategoryById: Handler = async (c) => {
 };
 const updateCategory: Handler = async (c) => {
   const { id } = c.req.param();
-  const body = await c.req.json();
+  const body = updateCategorySchema.parse(await parseCategoryBody(c));
   const category = await categoryService.updateCategory(Number(id), body);
   return sendResponse(c, "Category updated successfully", category);
 };

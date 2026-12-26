@@ -1,7 +1,7 @@
 import { desc, eq, or } from "drizzle-orm";
 import { db } from "../../db";
 import { categories } from "./category.schema";
-import { TCreateCategory } from "./category.validation";
+import { TCreateCategory, TUpdateCategory } from "./category.validation";
 
 const findCategoryByNameAndSlug = async (name: string, slug: string) => {
     const [result] = await db.select().from(categories).where(
@@ -39,7 +39,7 @@ const getCategoryById = async (id: number) => {
     return result;
 }
 
-const updateCategory = async (id: number, categoryData: Partial<TCreateCategory>) => {
+const updateCategory = async (id: number, categoryData: TUpdateCategory) => {
     await getCategoryById(id);
     const [result] = await db.update(categories).set(categoryData).where(eq(categories.id, id)).returning();
     return result;

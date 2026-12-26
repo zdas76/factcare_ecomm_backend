@@ -1,6 +1,5 @@
 import type { Context, Handler } from "hono";
-import { mkdir } from "node:fs/promises";
-import { join, parse } from "node:path";
+import { parseBody } from "../../Ultis/parseBody";
 import { sendResponse } from "../../helper/sendResponse";
 import { heroService } from "./hero.service";
 import {
@@ -10,47 +9,26 @@ import {
 } from "./hero.validation";
 
 const HERO_DIR = "./uploads/heroes";
-await mkdir(HERO_DIR, { recursive: true });
 
 const parseHeroBody = async (c: Context) => {
-  const contentType = c.req.header("content-type") ?? "";
+  const rawBody = await parseBody<Record<string, unknown>>(c, {
+    uploadDir: HERO_DIR,
+    quality: 100,
+  });
 
-  if (contentType.includes("multipart/form-data")) {
-    const rawBody = await c.req.parseBody();
-    let image =
-      typeof rawBody.image === "string" ? rawBody.image : undefined;
-    const file = rawBody.image;
-
-    if (file instanceof File) {
-      const { name } = parse(file.name);
-      const resizedBytes = await new Bun.Image(file)
-        .resize(1600, 900, { fit: "inside", withoutEnlargement: true })
-        .webp({ quality: 82 })
-        .bytes();
-
-      image = join(HERO_DIR, `${name}-${crypto.randomUUID()}.webp`);
-      await Bun.write(image, resizedBytes);
-    }
-
-    return {
-      ...(image ? { image } : {}),
-      title: typeof rawBody.title === "string" ? rawBody.title : undefined,
-      shortDescription:
-        typeof rawBody.shortDescription === "string"
-          ? rawBody.shortDescription
-          : typeof rawBody.short_description === "string"
-            ? rawBody.short_description
-            : undefined,
-      highlightText:
-        typeof rawBody.highlightText === "string"
-          ? rawBody.highlightText
-          : typeof rawBody.highlight_text === "string"
-            ? rawBody.highlight_text
-            : undefined,
-    };
-  }
-
-  return c.req.json();
+  return {
+    ...rawBody,
+    shortDescription: rawBody.shortDescription ?? rawBody.short_description,
+    highlightText: rawBody.highlightText ?? rawBody.highlight_text,
+    ...(rawBody.isPublished !== undefined
+      ? {
+          isPublished:
+            typeof rawBody.isPublished === "string"
+              ? rawBody.isPublished === "true"
+              : rawBody.isPublished,
+        }
+      : {}),
+  };
 };
 
 const createHero: Handler = async (c) => {

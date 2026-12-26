@@ -1,4 +1,5 @@
 import { AppError } from "../../Ultis/AppError";
+import { deleteOldFile } from "../../Ultis/deleteOldFile";
 import { heroRepository } from "./hero.repository";
 import type { CreateHeroInput, UpdateHeroInput } from "./hero.validation";
 
@@ -19,13 +20,15 @@ const getHeroById = async (id: number) => {
 };
 
 const updateHero = async (id: number, data: UpdateHeroInput) => {
-  await getHeroById(id);
+  const existingItem = await getHeroById(id);
   const hero = await heroRepository.updateHero(id, data);
   if (!hero) {
     throw new AppError("Hero section not found", 404, "HERO_NOT_FOUND");
   }
+  await deleteOldFile(existingItem.image, data.image);
   return hero;
 };
+
 
 const deleteHero = async (id: number) => {
   await getHeroById(id);

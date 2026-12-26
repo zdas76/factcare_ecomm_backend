@@ -18,9 +18,7 @@ app.use("*",
     crossOriginResourcePolicy: "cross-origin",
   })
 );
-
 app.use("/api/*", cors(corsConfig));
-
 
 // Static uploads for serve the image from front end
 app.use(
@@ -31,7 +29,6 @@ app.use(
 );
 
 // app.use("/api/*", cors(corsConfig));
-
 
 app.get("/", (c) => {
   return c.json({
